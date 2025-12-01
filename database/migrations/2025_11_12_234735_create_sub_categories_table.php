@@ -18,6 +18,7 @@ return new class extends Migration
             $table->unsignedBigInteger('main_category_id');
             $table->string('name');
             $table->string('slug')->unique();
+            $table->string('subimage')->nullable(); // New field for subcategory image
             $table->enum('status', ['active', 'inactive'])->default('active');
             $table->timestamps();
             $table->foreign('main_category_id')->references('id')->on('main_categories')->onDelete('cascade');

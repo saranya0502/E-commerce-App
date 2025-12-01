@@ -22,25 +22,34 @@ class LoginController extends Controller
             'password' => 'required|string',
         ]);
 
-        $credentials = $request->only('username', 'password');
+        $input = $request->input('username');
+        $password = $request->input('password');
+
+        // Check if input is email, username, or phone
+        $fieldType = filter_var($input, FILTER_VALIDATE_EMAIL) ? 'email' : 
+                     (is_numeric($input) ? 'phone' : 'username');
+
+        $credentials = [$fieldType => $input, 'password' => $password];
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
-          return redirect()->intended('index')->with('success', 'Login successful!');
+
+            // ✅ Redirect to dashboard route after successful login
+            return redirect()->route('index')->with('success', 'Login successful!');
         }
 
         return back()->withErrors([
-            'username' => 'Invalid username or password.',
+            'username' => 'Invalid username, email, phone, or password.',
         ])->withInput();
     }
 
     // Logout
-public function logout(Request $request)
-{
-    Auth::logout();
-    $request->session()->invalidate();
-    $request->session()->regenerateToken();
-    return redirect('/login')->with('success', 'Logged out successfully!');
-}
+    public function logout(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
+        return redirect()->route('login')->with('success', 'Logged out successfully!');
+    }
 }

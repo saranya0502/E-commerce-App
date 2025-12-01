@@ -15,19 +15,29 @@
         <!-- Template CSS -->
         <script src="{{ asset('assets/js/vendors/color-modes.js') }}"></script>
         <link href="{{ asset('assets/css/main.css?v=6.0') }}" rel="stylesheet" type="text/css" />
-        
+        <style>
+.main-footer {
+    position: relative !important;
+}
+
+main.main-wrap {
+    padding-bottom: 0 !important;
+}
+</style>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
     </head>
 
     <body style="margin: 0; padding: 0; background-color: #fff;">
         <div class="screen-overlay"></div>
         @include('partials.header')
-        <main class="main-wrap">
-           
+        <main class="main-wrap">   
             @yield('content')
-            <!-- content-main end// -->
-           @include('partials.footer')
+            <!-- content-main end// --> 
+              @include('partials.footer')    
         </main>
-              
+        
+         
         <script src="{{ asset('assets/js/vendors/jquery-3.6.0.min.js') }}"></script>
         <script src="{{ asset('assets/js/vendors/bootstrap.bundle.min.js') }}"></script>
         <script src="{{ asset('assets/js/vendors/select2.min.js') }}"></script>
@@ -44,6 +54,10 @@
             <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
             <!-- Toastr CSS -->
             <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet">
+            <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+           <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+           <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+            @stack('scripts')
     </body>
 </html>
 

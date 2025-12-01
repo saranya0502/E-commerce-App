@@ -17,6 +17,7 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('sub_category_id');
             $table->string('name');
+            $table->string('childimage')->nullable(); // New field for child category image
             $table->string('slug')->unique();
             $table->enum('status', ['active', 'inactive'])->default('active');
             $table->timestamps();

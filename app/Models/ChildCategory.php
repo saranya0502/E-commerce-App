@@ -9,7 +9,7 @@ class ChildCategory extends Model
 {
     use HasFactory;
     
-    protected $fillable = ['sub_category_id', 'name', 'slug', 'status'];
+    protected $fillable = ['sub_category_id', 'name','childimage', 'slug', 'status'];
 
     public function subCategory()
     {

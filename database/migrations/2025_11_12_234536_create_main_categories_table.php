@@ -16,6 +16,7 @@ return new class extends Migration
         Schema::create('main_categories', function (Blueprint $table) {
             $table->id();
             $table->string('name');
+            $table->string('image')->nullable(); // New field for image
             $table->string('slug')->unique();
             $table->enum('status', ['active', 'inactive'])->default('active');
             $table->timestamps();

@@ -8,10 +8,16 @@ use Illuminate\Database\Eloquent\Model;
 class MainCategory extends Model
 {
     use HasFactory;
-     protected $fillable = ['name', 'slug', 'status'];
 
-    public function subCategories()
-    {
-        return $this->hasMany(SubCategory::class, 'main_category_id');
-    }
+    // Add 'image' to fillable
+    protected $fillable = ['name','image', 'slug', 'status'];
+
+  public function subcategories()
+{
+    return $this->hasMany(SubCategory::class, 'main_category_id');
+}
+      public function products()
+{
+    return $this->hasMany(Product::class, 'category_id');
+}
 }

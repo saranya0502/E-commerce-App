@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->string('phone')->unique();
             $table->string('password');
-            $table->enum('role', ['superadmin', 'manager', 'staff'])->default('staff');
+            $table->enum('role', ['admin', 'manager', 'staff'])->default('staff');
             $table->string('profile_image')->nullable();
             $table->boolean('status')->default(1);
             $table->timestamps();

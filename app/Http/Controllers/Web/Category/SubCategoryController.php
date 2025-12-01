@@ -1,98 +1,152 @@
 <?php
 
 namespace App\Http\Controllers\Web\Category;
+
 use App\Http\Controllers\Controller;
 use App\Models\SubCategory;
 use App\Models\MainCategory;
+use App\Helpers\NotificationHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class SubCategoryController extends Controller
 {
     // Show all subcategories
-    public function index()
+    public function index(Request $request)
     {
-        $subcategories = SubCategory::with('mainCategory')->get();
-        return view('category.subcategory', compact('subcategories'));
+        $query = SubCategory::with('mainCategory');
+        
+        // Search functionality
+        if ($request->has('search') && $request->search != '') {
+            $search = $request->search;
+            $query->where('name', 'LIKE', '%' . $search . '%')
+                  ->orWhere('slug', 'LIKE', '%' . $search . '%');
+        }
+
+        // Filter by status
+        if ($request->has('status') && $request->status != '') {
+            $query->where('status', $request->status);
+        }
+
+        // Pagination with 10 items per page
+        $subcategories = $query->paginate(10);
+        
+        return view('category.subcategory', [
+            'subcategories' => $subcategories,
+            'search' => $request->search ?? '',
+            'status' => $request->status ?? ''
+        ]);
     }
 
-    // Show create form
+    // Create form
     public function create()
     {
         $maincategories = MainCategory::all();
-        return view('category.subcategory_create', compact('maincategories'));
+        return view('category.subcategory-create', compact('maincategories'));
     }
 
-    // Store a new subcategory
+    // Store
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required',
             'main_category_id' => 'required|exists:main_categories,id',
+            'name'             => 'required|string|max:255',
+            'slug'             => 'required|string|max:255|unique:sub_categories,slug',
+            'status'           => 'required|in:active,inactive',
+            'subimage'         => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        SubCategory::create([
+        $imagePath = null;
+        if ($request->hasFile('subimage')) {
+            $image = $request->file('subimage');
+            $imageName = time() . '_' . $image->getClientOriginalName();
+            $image->move(public_path('uploads/subcategory'), $imageName);
+            $imagePath = 'uploads/subcategory/' . $imageName;
+        }
+
+        $subcategory = SubCategory::create([
             'main_category_id' => $request->main_category_id,
-            'name' => $request->name,
-            'slug' => Str::slug($request->name),
-            'status' => $request->status ?? 'active',
+            'name'             => $request->name,
+            'slug'             => $request->slug,
+            'status'           => $request->status,
+            'subimage'         => $imagePath,
         ]);
+
+        NotificationHelper::sendToAll(
+            'New Sub Category Added',
+            'A new sub category "' . $subcategory->name . '" has been added.',
+            'high',
+            'admin'
+        );
 
         return redirect()->route('subcategory.index')->with('success', 'Sub Category added successfully');
     }
 
-    // Show edit form
+    // Edit
     public function edit($id)
     {
         $sub = SubCategory::findOrFail($id);
         $maincategories = MainCategory::all();
-        return view('category.subcategory_edit', compact('sub', 'maincategories'));
+        return view('category.subcategory-edit', compact('sub', 'maincategories'));
     }
 
-    // Update existing subcategory
+    // Update
     public function update(Request $request, $id)
     {
         $sub = SubCategory::findOrFail($id);
 
         $request->validate([
-            'name' => 'required',
             'main_category_id' => 'required|exists:main_categories,id',
+            'name'             => 'required|string|max:255',
+            'slug'             => 'required|string|max:255|unique:sub_categories,slug,' . $id,
+            'status'           => 'required|in:active,inactive',
+            'subimage'         => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
+
+        $imagePath = $sub->subimage;
+
+        if ($request->hasFile('subimage')) {
+
+            if ($sub->subimage && file_exists(public_path($sub->subimage))) {
+                unlink(public_path($sub->subimage));
+            }
+
+            $image = $request->file('subimage');
+            $imageName = time() . '_' . $image->getClientOriginalName();
+            $image->move(public_path('uploads/subcategory'), $imageName);
+            $imagePath = 'uploads/subcategory/' . $imageName;
+        }
 
         $sub->update([
             'main_category_id' => $request->main_category_id,
-            'name' => $request->name,
-            'slug' => Str::slug($request->name),
-            'status' => $request->status,
+            'name'             => $request->name,
+            'slug'             => $request->slug,
+            'status'           => $request->status,
+            'subimage'         => $imagePath,
         ]);
 
         return redirect()->route('subcategory.index')->with('success', 'Sub Category updated successfully');
     }
-    //Status change
-    public function toggleStatus($id)
-   {
-    $sub = SubCategory::findOrFail($id);
-    $sub->status = $sub->status === 'active' ? 'inactive' : 'active';
-    $sub->save();
 
-    return back()->with('success', 'Status updated successfully');
-   }
-
-
-    // Delete subcategory
+    // Delete
     public function destroy($id)
     {
-        SubCategory::destroy($id);
-        return back()->with('success', 'Sub Category deleted successfully');
-    }
-    public function SubtoggleStatus($id)
-    {
-        $sub =SubCategory ::findOrFail($id);
+        $sub = SubCategory::findOrFail($id);
 
-        // Flip 1 → 0 or 0 → 1
-        $sub->status = $sub->status == 'active' ? 'inactive' : 'active';
-        $sub->save();
+        if ($sub->subimage && file_exists(public_path($sub->subimage))) {
+            unlink(public_path($sub->subimage));
+        }
+
+        $sub->delete();
+
         return redirect()->route('subcategory.index')
-            ->with('success', 'Sub Category status updated successfully!');
+                         ->with('success', 'Sub Category deleted successfully');
     }
+
+        // AJAX: Get subcategories by main category ID
+        public function getByMainCategory($mainCategoryId)
+        {
+            $subcategories = SubCategory::where('main_category_id', $mainCategoryId)->get(['id', 'name']);
+            return response()->json($subcategories);
+        }
 }

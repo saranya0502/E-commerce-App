@@ -1,8 +1,14 @@
 @extends('layouts.app')
 @section('content')
-@include('includes.alert')
             <section class="content-main">
                 <div class="content-header">
+                    @if(session('success'))
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                     {{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    @endif
+                
                     <div>
                         <h2 class="content-title card-title">Dashboard</h2>
                         <p>Whole data about your business here</p>
